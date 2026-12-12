@@ -11,6 +11,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Sjekk filstruktur
+        run: |
+          echo "---- filer ----"; find . -not -path './.git/*' -type f | sort | head -80
+          echo "---- build.gradle (rot) ----"; cat build.gradle || true
+          echo "---- settings.gradle ----"; cat settings.gradle || true
+          echo "---- app/build.gradle (første linjer) ----"; head -5 app/build.gradle || true
+          fail=0
+          grep -q "version '8" build.gradle || { echo "::error::build.gradle i roten mangler plugin-linjen med versjon (se root-build.gradle)"; fail=1; }
+          grep -q "include ':app'" settings.gradle || { echo "::error::settings.gradle mangler include ':app'"; fail=1; }
+          [ -f app/build.gradle ] || { echo "::error::app/build.gradle finnes ikke"; fail=1; }
+          [ -f app/src/main/AndroidManifest.xml ] || { echo "::error::app/src/main/AndroidManifest.xml finnes ikke"; fail=1; }
+          [ -f web/index.html ] || { echo "::error::web/index.html finnes ikke"; fail=1; }
+          exit $fail
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
