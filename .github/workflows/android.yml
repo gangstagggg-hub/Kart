@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Lag riktig build.gradle i roten
+        run: |
+          printf "plugins {\n    id 'com.android.application' version '8.11.1' apply false\n}\n" > build.gradle
+          cat build.gradle
+
       - name: Sjekk filstruktur
         run: |
           echo "---- filer ----"; find . -not -path './.git/*' -type f | sort | head -80
